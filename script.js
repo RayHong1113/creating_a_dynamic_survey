@@ -53,68 +53,47 @@ const formHasErrors = () => {
 		errorFlag = true;
 	};
 
-	const requiredTextFields = [
-		"name",
-		"email",
-		"username",
-		"play-hours",
-		"start-date",
-		"feedback"
-	];
-
-	//	Loop through the required text fields and check to see the user entered a value
-	for (const field of requiredTextFields) {
-		const textField = document.getElementById(field);
-
-		//	Determine if the user entered text
-		if (!formFieldHasInput(textField)) {
-			showError(field + "-error", textField);
-		}
+	//	1. Validate full name
+	const nameField = document.getElementById("name");
+	if (!formFieldHasInput(nameField)) {
+		showError("name-error", nameField);
 	}
 
-	//	Validate the email format
+	//	2. Validate email (checks both empty and invalid format)
 	const emailField = document.getElementById("email");
-	if (formFieldHasInput(emailField) && !isValidEmail(emailField)) {
+	if (!isValidEmail(emailField)) {
 		showError("email-error", emailField, true);
 	}
 
-	//	Validate the username format using a regular expression
+	//	3. Validate username (checks both empty and regex format)
 	const usernameField = document.getElementById("username");
-	if (
-		formFieldHasInput(usernameField) &&
-		!isValidRegex(usernameField, /^[a-zA-Z0-9]{4,15}$/)
-	) {
+	if (!isValidRegex(usernameField, /^[a-zA-Z0-9]{4,15}$/)) {
 		showError("username-error", usernameField, true);
 	}
 
-	//	Validate the game genre dropdown selection
+	//	4. Validate gender radio group
+	if (!hasCheckedOption("gender")) {
+		const firstGenderOption = document.querySelector('input[name="gender"]');
+		showError("gender-error", firstGenderOption);
+	}
+
+	//	5. Validate game genre dropdown and conditional "Other" field
 	const genreSelect = document.getElementById("game-genre");
 	if (!isSelected(genreSelect)) {
 		showError("game-genre-error", genreSelect);
-	}
-
-	//	Check to ensure the user selected options for radio and checkbox groups
-	const choiceGroups = [
-		{ name: "gender", errorId: "gender-error" },
-		{ name: "favorite-games", errorId: "favorite-games-error" }
-	];
-
-	for (const group of choiceGroups) {
-		if (!hasCheckedOption(group.name)) {
-			const firstOption = document.querySelector(`input[name="${group.name}"]`);
-			showError(group.errorId, firstOption);
-		}
-	}
-
-	//	Validate the other game genre field when "Other" is selected
-	if (genreSelect.value === "Other") {
+	} else if (genreSelect.value === "Other") {
 		const genreOtherInput = document.getElementById("game-genre-other-text");
 		if (!formFieldHasInput(genreOtherInput)) {
 			showError("game-genre-other-error", genreOtherInput);
 		}
 	}
 
-	//	Validate the other favorite game field when "Other" checkbox is checked
+	//	6. Validate favorite games checkbox group and conditional "Other" field
+	if (!hasCheckedOption("favorite-games")) {
+		const firstGameOption = document.querySelector('input[name="favorite-games"]');
+		showError("favorite-games-error", firstGameOption);
+	}
+
 	if (document.getElementById("game-other").checked) {
 		const gameOtherInput = document.getElementById("game-other-text");
 		if (!formFieldHasInput(gameOtherInput)) {
@@ -122,13 +101,22 @@ const formHasErrors = () => {
 		}
 	}
 
-	//	Validate the play hours number range (0 - 24)
+	//	7. Validate play hours (checks both empty and 0 - 24 range)
 	const playHoursField = document.getElementById("play-hours");
-	if (
-		formFieldHasInput(playHoursField) &&
-		!isValidNumberRange(playHoursField, 0, 24)
-	) {
+	if (!formFieldHasInput(playHoursField) || !isValidNumberRange(playHoursField, 0, 24)) {
 		showError("play-hours-error", playHoursField, true);
+	}
+
+	//	8. Validate start date
+	const startDateField = document.getElementById("start-date");
+	if (!formFieldHasInput(startDateField)) {
+		showError("start-date-error", startDateField);
+	}
+
+	//	9. Validate feedback
+	const feedbackField = document.getElementById("feedback");
+	if (!formFieldHasInput(feedbackField)) {
+		showError("feedback-error", feedbackField);
 	}
 
 	return errorFlag;
